@@ -306,7 +306,7 @@ input[type=search]{width:100%;font:700 17px var(--font);padding:14px 16px;border
 .upd{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);width:max-content;min-height:46px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--surface);border:0;box-shadow:var(--shadow-lg);font-size:14px}
 .upd svg{width:18px;height:18px}
 .upd:active{transform:translateX(-50%) translateY(2px)}
-.mpop{position:fixed;right:12px;bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:22px;padding:6px 16px 6px 6px;box-shadow:var(--shadow-lg);font-weight:800;font-size:15px;pointer-events:none;max-width:calc(100% - 24px)}
+.mpop{position:fixed;left:12px;right:12px;margin:0 auto;width:max-content;bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:22px;padding:6px 16px 6px 6px;box-shadow:var(--shadow-lg);font-weight:800;font-size:15px;pointer-events:none;max-width:calc(100% - 24px)}
 .mpop .mascot{width:48px;height:60px}
 @media (prefers-reduced-motion:no-preference){.mpop.show{animation:mpop 2.6s ease forwards}@keyframes mpop{0%{transform:translateY(30px) scale(.9);opacity:0}10%{transform:none;opacity:1}85%{opacity:1}100%{opacity:0}}}
 

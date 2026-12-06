@@ -27,7 +27,7 @@ function cSync(force,bg){
     .catch(()=>{C.err='net'}).finally(()=>{cBusy=false;saveX();if(curTab==='set')cRender()});
 }
 function cNews(){
-  if(!cOnline())return;
+  if(!X.cloud.on||!cOnline())return;/* nothing leaves the device until the student turns this on */
   fetch(API+'/api/news',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(n=>{if(!n)return;
     const o=X.cloud.news;X.cloud.news={text:String(n.text||'').slice(0,1000),updated:n.updated,hide:o&&o.updated===n.updated?o.hide:0};
     saveX();renderNews()}).catch(()=>{});
@@ -55,7 +55,7 @@ function cRender(){
 }
 $('cName').addEventListener('change',()=>{X.cloud.name=$('cName').value.replace(/\s+/g,' ').trim().slice(0,60);saveX();cRender();cSync(true)});
 $('cCode').addEventListener('change',()=>{X.cloud.code=$('cCode').value.trim().slice(0,40);X.cloud.err='';saveX();cRender();cSync(true)});
-$('cOn').addEventListener('click',()=>{const C=X.cloud;C.on=C.on?0:1;C.err='';saveX();cRender();if(C.on){if(!C.name)$('cName').focus();cSync(true)}});
+$('cOn').addEventListener('click',()=>{const C=X.cloud;C.on=C.on?0:1;C.err='';if(!C.on)C.news=null;saveX();cRender();renderNews();if(C.on){if(!C.name)$('cName').focus();cSync(true);cNews()}});
 document.addEventListener('click',e=>{if(e.target.closest('#hNewsX')){X.cloud.news.hide=1;saveX();renderNews()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cSync(true,true);else{cNews();cSync(false)}});
 addEventListener('online',()=>{cNews();cSync(true)});

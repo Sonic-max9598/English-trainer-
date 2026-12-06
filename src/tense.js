@@ -25,7 +25,11 @@ function variants(x){
 const NEED_N=30,NEED_ACC=.85;
 const tStat=t=>Object.keys(F).reduce((s,f)=>{const c=prog.cells[t+f]||[0,0];return[s[0]+c[0],s[1]+c[1]]},[0,0]);
 const gStat=i=>GROUPS[i].reduce((s,t)=>{const c=tStat(t);return[s[0]+c[0],s[1]+c[1]]},[0,0]);
-const gPassed=i=>{const c=gStat(i);return c[1]>=NEED_N&&c[0]/c[1]>=NEED_ACC};
+/* the step is passed with ≥85% among its LAST 30 answers (X.steps[i] — 1 right, 0 wrong). Early mistakes
+   no longer hold the step back forever; the old lifetime rule still counts, so nobody loses a passed step. */
+const gWin=i=>{const a=(X.steps&&X.steps[i])||[];let ok=0;for(const v of a)ok+=v;return[ok,a.length]};
+const gPassed=i=>{const w=gWin(i);if(w[1]>=NEED_N&&w[0]/w[1]>=NEED_ACC)return true;const c=gStat(i);return c[1]>=NEED_N&&c[0]/c[1]>=NEED_ACC};
+function stepLog(t,good){const i=gOf(t);if(i<0)return;X.steps=X.steps||{};const a=X.steps[i]||(X.steps[i]=[]);a.push(good?1:0);while(a.length>NEED_N)a.shift();saveX()}
 function gOpen(i){if(i===0||on.allOpen)return true;for(let j=0;j<i;j++)if(!gPassed(j)&&!(prog.opened&&prog.opened[j+1]))return false;return true}
 const gOf=t=>GROUPS.findIndex(g=>g.includes(t));
 const tOpen=t=>gOpen(gOf(t));
@@ -110,6 +114,9 @@ function tPool(){
 function pickItem(){
   if(!run){const f=gameForce('tense');if(f){const x=BANK.find(b=>b.en===f);if(x)return x}}
   let pool=tPool();
+  /* «Микс»: the step you are passing now gets 60% of the tasks, otherwise the new tense drowns among the old ones */
+  if(!on.tf&&!run){const cs=curStop(),g=GROUPS[cs];
+    if(gOpen(cs)&&!gPassed(cs)&&cs>0&&Math.random()<.6){const p2=pool.filter(x=>g.includes(x.t));if(p2.length)pool=p2}}
   const fresh=pool.filter(x=>!recent.includes(x.id));if(fresh.length)pool=fresh;
   let it;
   if(on.focus){
@@ -117,7 +124,7 @@ function pickItem(){
     let r=Math.random()*w.reduce((a,b)=>a+b,0);it=pool[pool.length-1];
     for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0){it=pool[i];break}}
   }else it=pick(pool);
-  recent.push(it.id);if(recent.length>Math.min(30,Math.max(1,tPool().length-5)))recent.shift();
+  recent.push(it.id);if(recent.length>Math.min(80,Math.max(1,Math.floor(tPool().length*.7))))recent.shift();
   return it;
 }
 function exNow(){return run?'tr':ex}
@@ -281,7 +288,7 @@ function finish(){
 function settings(){
   $('setL').innerHTML=Object.keys(L).map(k=>`<button class="tog" data-k="lang" data-v="${k}" aria-pressed="${on.lang===k}">${L[k]}</button>`).join('');
   $('setT').innerHTML=openT().map(k=>`<button class="tog" data-k="t" data-v="${k}" aria-pressed="${tOn(k)}">${tName(k)}</button>`).join('')
-    +(openT().length<STOPS.length?`<p class="note" style="margin:6px 0 0;width:100%">Остальные времена открываются по очереди: ≥ 85% верных минимум на 30 ответах по предыдущему.</p>`:'');
+    +(openT().length<STOPS.length?`<p class="note" style="margin:6px 0 0;width:100%">Остальные времена открываются по очереди: нужно 85% верных среди последних 30 ответов по предыдущему.</p>`:'');
   const sw=(v,t,d)=>`<div class="set-row"><button class="switch" data-k="opt" data-v="${v}" aria-pressed="${!!on[v]}"><span>${t}<small>${d}</small></span><i></i></button></div>`;
   $('setV').innerHTML=sw('voice','Читать ответ вслух','Озвучка английского ответа после проверки')+sw('slow','Медленная озвучка','Скорость 0,75')+sw('snd','Звуки','Короткий тихий сигнал на верный и неверный ответ')+sw('vib','Вибрация','Если телефон поддерживает');
   $('setOpen').innerHTML=sw('allOpen','Открыть все времена сразу','Без очереди — для тех, кто уже знает основы');
