@@ -16,7 +16,7 @@ function record(t,f,good){
   const k=t+f,c=prog.cells[k]||(prog.cells[k]=[0,0]);c[1]++;if(good)c[0]++;
   const d=today(),dd=prog.days[d]||(prog.days[d]=[0,0]);dd[1]++;if(good)dd[0]++;
   const ks=Object.keys(prog.days).sort();while(ks.length>60)delete prog.days[ks.shift()];
-  saveProg();
+  saveProg();if(typeof stepLog==='function')stepLog(t,good);
 }
 const acc=k=>{const c=prog.cells[k];return c&&c[1]?c[0]/c[1]:null};
 

@@ -73,7 +73,7 @@ function onAnswer(good,info){
   if(info.kind==='study'){checkQuests();checkAch();saveX();lessonBar(gain,mult);return}/* set study has its own rounds, not 10-task lessons */
   const L=les();L.n++;if(good)L.ok++;L.xp+=gain;L.run=good?L.run+1:0;L.best=Math.max(L.best,L.run);
   if(info.kind==='tense'&&isNewMaterial(info))L.newT++;
-  if(!good)L.mist.push({kind,id,label:mistLabel(info)});
+  if(!good&&!L.mist.some(m=>m.kind===kind&&m.id===id))L.mist.push({kind,id,label:mistLabel(info)});
   const q=qRec();q.ans++;q.run=good?q.run+1:0;if(q.run>=5)q.c5=1;
   markActive();
   if(L.n>=LN)L.pending=true;
@@ -293,12 +293,12 @@ function renderMap(){
   if(anim!=null&&gOpen(anim)){if(from>=anim)from=Math.max(0,anim-1)}
   const to=anim!=null&&gOpen(anim)?cs:from;
   X.mapPos=to;saveX();
-  const stops=GROUPS.map((g,i)=>{const open=gOpen(i),done=gPassed(i),c=gStat(i),acc=c[1]?Math.round(c[0]/c[1]*100):0,cur=i===cs&&open&&!done;
+  const stops=GROUPS.map((g,i)=>{const open=gOpen(i),done=gPassed(i),c=gWin(i),acc=c[1]?Math.round(c[0]/c[1]*100):0,cur=i===cs&&open&&!done;
     const [x,y]=MP[i],right=x<180;
     const info=done?'пройдено':cur?`${Math.min(c[1],NEED_N)}/${NEED_N} · ${acc}%`:open?'открыто':'закрыто';
     return `<button class="stop ${open?'open':'locked'}${done?' done':''}${cur?' cur':''}${anim===i?' pop':''}${right?'':' l'}" data-stop="${i}" style="left:${x/MW*100}%;top:${y/MH*100}%" aria-label="${stopName(i)}: ${info}"><span class="dot">${done?ico('check'):open?i+1:ico('lock')}</span><span class="lbl">${stopName(i)}<small>${info}</small></span></button>`}).join('');
   el.innerHTML=`<div class="mapbox" id="mapBox">${mapScene()}${stops}<div class="maptch mascot" id="mapT" data-mood="idle"></div></div>
-   <p class="note" style="margin:10px 4px 0">Следующая остановка открывается при 85%+ верных минимум на 30 ответах.</p>`;
+   <p class="note" style="margin:10px 4px 0">Следующая остановка открывается, когда из последних 30 ответов по этому времени 85%+ верных.</p>`;
   setMascot($('mapT'),'idle');
   placeTeacher(to,to===from?null:from);
 }
